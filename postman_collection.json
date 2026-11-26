@@ -1,0 +1,224 @@
+{
+  "info": {
+    "name": "Cloud Inventory API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://cloud-inventory-api-0nfn.onrender.com"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health (aquecimento)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Listar centros de custo",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/cost-centers",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "cost-centers"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Recursos do CC_IT_001",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/cost-centers/CC_IT_001/resources",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "cost-centers",
+            "CC_IT_001",
+            "resources"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Filtro serviceType=sql",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/cost-centers/CC_IT_001/resources?serviceType=sql",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "cost-centers",
+            "CC_IT_001",
+            "resources"
+          ],
+          "query": [
+            {
+              "key": "serviceType",
+              "value": "sql"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Filtro environment=Development",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/cost-centers/CC_IT_001/resources?environment=Development",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "cost-centers",
+            "CC_IT_001",
+            "resources"
+          ],
+          "query": [
+            {
+              "key": "environment",
+              "value": "Development"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Filtro serviceType=virtual + Production",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/cost-centers/CC_IT_001/resources?serviceType=virtual&environment=Production",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "cost-centers",
+            "CC_IT_001",
+            "resources"
+          ],
+          "query": [
+            {
+              "key": "serviceType",
+              "value": "virtual"
+            },
+            {
+              "key": "environment",
+              "value": "Production"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Detalhe res-0002",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/resources/res-0002",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "resources",
+            "res-0002"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Negativo: CC inexistente (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/cost-centers/CC_XYZ_999/resources",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "cost-centers",
+            "CC_XYZ_999",
+            "resources"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Negativo: recurso inexistente (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/resources/res-9999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "resources",
+            "res-9999"
+          ]
+        }
+      }
+    },
+    {
+      "name": "OpenAPI JSON",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/openapi.json",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "openapi.json"
+          ]
+        }
+      }
+    },
+    {
+      "name": "OpenAPI YAML",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/openapi.yaml",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "openapi.yaml"
+          ]
+        }
+      }
+    }
+  ]
+}
