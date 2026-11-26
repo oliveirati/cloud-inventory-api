@@ -1,0 +1,231 @@
+openapi: 3.0.3
+info:
+  title: Cloud Inventory API
+  version: 1.0.0
+  description: |
+    Mock inventory of Azure resources grouped by cost center. Built for the Power Week
+    Platform AI Expert lab. Each resource carries a 30-day average utilization so that
+    an AI agent can spot over-provisioned services and look up optimization guidance.
+    The API is read-only, requires no authentication and returns no cost values.
+servers:
+  - url: https://cloud-inventory-api.onrender.com
+    description: Render (replace with your own service URL)
+tags:
+  - name: Cost centers
+    description: Cost centers that own cloud resources
+  - name: Resources
+    description: Azure resources owned by a cost center
+paths:
+  /cost-centers:
+    get:
+      tags:
+        - Cost centers
+      operationId: listCostCenters
+      summary: List cost centers
+      description: >-
+        Returns every cost center that has cloud resources, with the number of resources
+        each one owns. Use it to discover valid cost center IDs.
+      responses:
+        '200':
+          description: List of cost centers.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CostCenterList'
+  /cost-centers/{costCenterId}/resources:
+    get:
+      tags:
+        - Cost centers
+        - Resources
+      operationId: listResourcesByCostCenter
+      summary: List resources of a cost center
+      description: >-
+        Returns the Azure resources owned by one cost center, including SKU, region,
+        environment, status and the 30-day average utilization. Optional filters narrow
+        the list. Resources with low utilization are candidates for right-sizing.
+      parameters:
+        - name: costCenterId
+          in: path
+          required: true
+          description: Cost center ID, for example CC_IT_001. Case-insensitive.
+          schema:
+            type: string
+        - name: serviceType
+          in: query
+          required: false
+          description: >-
+            Optional filter by Azure service type. Case-insensitive partial match,
+            for example sql, virtual machine, app service, storage or kubernetes.
+          schema:
+            type: string
+        - name: environment
+          in: query
+          required: false
+          description: >-
+            Optional filter by environment. Case-insensitive exact match:
+            Production, Development or Test.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Resources of the cost center.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResourceList'
+        '404':
+          description: Cost center not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /resources/{resourceId}:
+    get:
+      tags:
+        - Resources
+      operationId: getResource
+      summary: Get one resource
+      description: Returns a single Azure resource by its resource ID, for example res-0002.
+      parameters:
+        - name: resourceId
+          in: path
+          required: true
+          description: Resource ID, for example res-0002.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resource'
+        '404':
+          description: Resource not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  schemas:
+    CostCenter:
+      type: object
+      properties:
+        costCenterId:
+          type: string
+          description: Cost center ID, aligned with the cost center master data.
+          example: CC_IT_001
+        name:
+          type: string
+          description: Cost center name.
+          example: TI Infraestrutura e Plataformas
+        businessUnit:
+          type: string
+          description: Business unit that owns the cost center.
+          example: Tecnologia
+        resourceCount:
+          type: integer
+          description: Number of cloud resources owned by the cost center.
+          example: 7
+    CostCenterList:
+      type: object
+      properties:
+        count:
+          type: integer
+          description: Number of cost centers returned.
+          example: 5
+        costCenters:
+          type: array
+          description: Cost centers.
+          items:
+            $ref: '#/components/schemas/CostCenter'
+    Resource:
+      type: object
+      properties:
+        resourceId:
+          type: string
+          description: Unique resource ID.
+          example: res-0002
+        name:
+          type: string
+          description: Azure resource name.
+          example: sql-it-reporting-prd
+        costCenterId:
+          type: string
+          description: Cost center that owns the resource.
+          example: CC_IT_001
+        serviceType:
+          type: string
+          description: >-
+            Azure service type: Virtual Machine, Azure SQL Database, App Service,
+            Storage Account or Azure Kubernetes Service.
+          example: Azure SQL Database
+        sku:
+          type: string
+          description: Provisioned SKU or tier.
+          example: GP_Gen5_16
+        provisionedSize:
+          type: string
+          description: Provisioned capacity in plain text.
+          example: 16 vCores
+        region:
+          type: string
+          description: Azure region.
+          example: brazilsouth
+        environment:
+          type: string
+          description: Environment. Production, Development or Test.
+          example: Production
+        application:
+          type: string
+          description: Application that uses the resource.
+          example: Core Reporting
+        owner:
+          type: string
+          description: Technical owner e-mail.
+          example: dados.owner@example.com
+        status:
+          type: string
+          description: Running or Stopped.
+          example: Running
+        utilizationMetric:
+          type: string
+          description: What avgUtilizationPercent30d measures. CPU or Capacity.
+          example: CPU
+        avgUtilizationPercent30d:
+          type: number
+          description: >-
+            Average utilization over the last 30 days, from 0 to 100. Low values on
+            running resources suggest over-provisioning.
+          example: 8.7
+        createdOn:
+          type: string
+          description: Creation date, ISO format YYYY-MM-DD.
+          example: '2023-11-02'
+    ResourceList:
+      type: object
+      properties:
+        costCenterId:
+          type: string
+          description: Cost center that was queried.
+          example: CC_IT_001
+        count:
+          type: integer
+          description: Number of resources returned after filters.
+          example: 7
+        resources:
+          type: array
+          description: Resources.
+          items:
+            $ref: '#/components/schemas/Resource'
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Error code. Always 1 for errors.
+          example: '1'
+        message:
+          type: string
+          description: Human-readable error message.
+          example: Cost center CC_XYZ_999 not found
