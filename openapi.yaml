@@ -8,8 +8,8 @@ info:
     an AI agent can spot over-provisioned services and look up optimization guidance.
     The API is read-only, requires no authentication and returns no cost values.
 servers:
-  - url: https://cloud-inventory-api.onrender.com
-    description: Render (replace with your own service URL)
+  - url: https://cloud-inventory-api-0nfn.onrender.com
+    description: Render (production)
 tags:
   - name: Cost centers
     description: Cost centers that own cloud resources
